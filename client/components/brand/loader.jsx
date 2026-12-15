@@ -44,7 +44,7 @@ export function BrandLoader({ message = 'Loading your workspace', overlay = fals
           className="mt-4 text-2xl font-bold tracking-tight"
           style={{ animation: 'rise-in 0.7s cubic-bezier(0.2,0.7,0.2,1) 0.1s both' }}
         >
-          Travoinspire Project Tracker
+          HYPSAT Project Tracker
         </p>
 
         {/* Sweeping progress line */}

@@ -26,7 +26,7 @@ const RETRY_CONNECT_MS = 10_000;
 const FIRST_TRIES = 12;
 const FILES_EVERY_MS = 60_000;
 const RECORDS_DIR =
-  process.env.RECORDS_DIR || path.join(os.homedir(), 'Desktop', 'Travoinspire_records');
+  process.env.RECORDS_DIR || path.join(os.homedir(), 'Desktop', 'HYPSAT_records');
 // The storage limit of a free Supabase project.
 const FREE_LIMIT_MB = 500;
 

@@ -148,7 +148,7 @@ export function AuthPage() {
               <div className="relative flex flex-col items-center text-center">
                 <span className="mb-2 flex items-center gap-2 lg:hidden">
                   <LogoMark className="size-10" />
-                  <span className="text-lg font-semibold">Travoinspire Project Tracker</span>
+                  <span className="text-lg font-semibold">HYPSAT Project Tracker</span>
                 </span>
                 <h1 className="text-[clamp(1.9rem,4.4vh,2.5rem)] font-bold tracking-tight">
                   Welcome back
@@ -255,7 +255,7 @@ export function AuthPage() {
       </div>
 
       <p className="pointer-events-none absolute right-0 bottom-3 left-1/2 hidden text-center text-xs text-brand-6 lg:block">
-        Travoinspire Project Tracker © 2026
+        HYPSAT Project Tracker © 2026
       </p>
     </main>
   );

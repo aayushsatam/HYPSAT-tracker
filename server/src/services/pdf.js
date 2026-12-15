@@ -142,7 +142,7 @@ const sheet = {
     doc.rect(0, 0, w, 120).fill(C.navy);
     doc.rect(0, 0, w, 5).fill(C.blue);
     doc.fillColor('#8fa4ff').font('Helvetica-Bold').fontSize(9);
-    doc.text('TRAVOINSPIRE', LEFT, 32, { characterSpacing: 2 });
+    doc.text('HYPSAT', LEFT, 32, { characterSpacing: 2 });
     doc.fillColor('#ffffff').fontSize(28).text(title, LEFT, 48);
     doc.fillColor('#c9d3ff').font('Helvetica').fontSize(13).text(name, LEFT, 86);
     doc.fontSize(9).text(created, LEFT, 34, { width: width(doc), align: 'right' });
@@ -452,7 +452,7 @@ function drawBlocks(doc, blocks) {
     }
   }
   if (designed)
-    drawFooters(doc, `Travoinspire · ${blocks.find(([k]) => k === 'banner')[1].title}`);
+    drawFooters(doc, `HYPSAT · ${blocks.find(([k]) => k === 'banner')[1].title}`);
 }
 
 /** The signed work document. Its wording comes from workDocument.js. */

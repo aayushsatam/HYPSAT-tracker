@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * The Travoinspire mark: a plane over a globe, in the brand greens.
+ * The HYPSAT mark: a plane over a globe, in the brand greens.
  * Use <Logo /> for mark + name, or <LogoMark /> on its own.
  */
 export function LogoMark({ className = 'size-10', animated = false }) {
@@ -75,7 +75,7 @@ export function Logo({ className, markClassName = 'size-10', nameClassName }) {
     <span className={cn('inline-flex items-center gap-3', className)}>
       <LogoMark className={markClassName} />
       <span className={cn('font-semibold tracking-tight text-foreground', nameClassName)}>
-        Travoinspire Project Tracker
+        HYPSAT Project Tracker
       </span>
     </span>
   );

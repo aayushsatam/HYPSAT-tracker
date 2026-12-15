@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const FILE = path.join(os.homedir(), '.travoinspire-tracker', 'relay-login');
+const FILE = path.join(os.homedir(), '.hypsat-tracker', 'relay-login');
 
 const ENCRYPT = `$t = [Console]::In.ReadToEnd().Trim()
 ConvertFrom-SecureString (ConvertTo-SecureString $t -AsPlainText -Force)`;

@@ -6,7 +6,7 @@ import './globals.css';
 // Inter: made for screens, with clear letter shapes at every size.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
-export const metadata = { title: 'Travoinspire Project Tracker' };
+export const metadata = { title: 'HYPSAT Project Tracker' };
 
 export default function RootLayout({ children }) {
   return (
