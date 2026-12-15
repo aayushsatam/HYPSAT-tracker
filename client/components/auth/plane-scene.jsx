@@ -1,9 +1,8 @@
 /**
- * Login scene: one continuous picture across the whole screen. A big plane flies out of
- * green paper-cut hills; its tail reaches the wave edge. The right side stays clear.
+ * Login scene: one continuous picture across the whole screen. A big drone hovers over the
+ * green paper-cut hills. The right side stays clear.
  */
-const EDGE =
-  'M0 0H905C868 120 975 235 930 365S842 560 925 680 900 810 942 906H0Z';
+const EDGE = 'M0 0H905C868 120 975 235 930 365S842 560 925 680 900 810 942 906H0Z';
 
 const SHAPES = (
   <>
@@ -70,7 +69,29 @@ export function PlaneScene({ className }) {
           <feGaussianBlur stdDeviation="26" />
         </filter>
         <filter id="ps-lift" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="-8" stdDeviation="9" floodColor="#06180f" floodOpacity="0.35" />
+          <feDropShadow
+            dx="0"
+            dy="-8"
+            stdDeviation="9"
+            floodColor="#06180f"
+            floodOpacity="0.35"
+          />
+        </filter>
+        <linearGradient id="dr-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#dcebe2" />
+          <stop offset="1" stopColor="#9dbcab" />
+        </linearGradient>
+        <linearGradient id="dr-arm" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#eef6f1" />
+          <stop offset="1" stopColor="#8fb09f" />
+        </linearGradient>
+        <linearGradient id="dr-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2f4a3c" />
+          <stop offset="1" stopColor="#0c1f16" />
+        </linearGradient>
+        <filter id="ps-rotor" x="-10%" y="-100%" width="120%" height="300%">
+          <feGaussianBlur stdDeviation="2.5" />
         </filter>
         <path
           id="ps-cloud"
@@ -79,18 +100,33 @@ export function PlaneScene({ className }) {
       </defs>
 
       {/* Soft shadow of the green edge on the page */}
-      <path d={EDGE} transform="translate(16 0)" fill="#0f2a1f" opacity="0.28" filter="url(#ps-blur)" />
+      <path
+        d={EDGE}
+        transform="translate(16 0)"
+        fill="#0f2a1f"
+        opacity="0.28"
+        filter="url(#ps-blur)"
+      />
 
       <g clipPath="url(#ps-edge)">
         <rect width="1920" height="906" fill="url(#ps-sky)" />
         <g filter="url(#ps-lift)">
-          <path d="M0 235C230 175 420 305 640 255S1000 115 1100 205V906H0Z" fill="#23694a" />
+          <path
+            d="M0 235C230 175 420 305 640 255S1000 115 1100 205V906H0Z"
+            fill="#23694a"
+          />
         </g>
         <g filter="url(#ps-lift)">
-          <path d="M0 455C260 385 450 545 700 485S1000 365 1100 435V906H0Z" fill="#2c8157" />
+          <path
+            d="M0 455C260 385 450 545 700 485S1000 365 1100 435V906H0Z"
+            fill="#2c8157"
+          />
         </g>
         <g filter="url(#ps-lift)">
-          <path d="M0 690C240 630 460 760 720 700S1000 640 1100 690V906H0Z" fill="#389565" />
+          <path
+            d="M0 690C240 630 460 760 720 700S1000 640 1100 690V906H0Z"
+            fill="#389565"
+          />
         </g>
 
         <Cloud x={560} y={40} s={1.15} o={0.17} />
@@ -111,50 +147,165 @@ export function PlaneScene({ className }) {
         </g>
       </g>
 
-      {/* Plane shadow, then the plane */}
-      <g transform="translate(615 453) scale(1.1)">
-        <g transform="translate(26 40)" fill="#04120a" opacity="0.32" filter="url(#ps-blur)">
-          {SHAPES}
-        </g>
-      </g>
-      <g transform="translate(615 453) scale(1.1)">
-        <path d="M232-28 300-140 345-134 322-28Z" fill="url(#ps-wing)" />
-        <path d="M232 28 300 140 345 134 322 28Z" fill="url(#ps-wing)" />
-        <path d="M-70-28 80-345 135-338 120-28Z" fill="url(#ps-wing)" />
-        <path d="M-70 28 80 345 135 338 120 28Z" fill="url(#ps-wing)" />
-        <g fill="none" stroke="#9dbcab" strokeWidth="2.5" strokeLinejoin="round">
-          <path d="M118-34 132-335M100-34 111-250" />
-          <path d="M118 34 132 335M100 34 111 250" />
-          <path d="M-40-30 95-330" />
-          <path d="M-40 30 95 330" />
-        </g>
-        <g id="ps-eng">
-          <rect x="-24" y="-150" width="92" height="40" rx="20" fill="url(#ps-eng)" />
-          <ellipse cx="-22" cy="-130" rx="7" ry="19" fill="#5e8671" />
-          <rect x="22" y="-244" width="84" height="36" rx="18" fill="url(#ps-eng)" />
-          <ellipse cx="24" cy="-226" rx="6.5" ry="17" fill="#5e8671" />
-        </g>
-        <use href="#ps-eng" transform="scale(1 -1)" />
-        <path
-          d="M-330 0C-330-22-290-34-230-34H240C300-32 335-14 340 0 335 14 300 32 240 34H-230C-290 34-330 22-330 0Z"
-          fill="url(#ps-body)"
+      {/* Ground shadow */}
+      <ellipse
+        cx="520"
+        cy="770"
+        rx="250"
+        ry="26"
+        fill="#04120a"
+        opacity="0.35"
+        filter="url(#ps-blur)"
+      />
+
+      {/* The drone: hovering, rotors blurred */}
+      <g transform="translate(570 450)">
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values="570 450;570 432;570 450"
+          dur="4.5s"
+          repeatCount="indefinite"
         />
-        <path d="M205-7H336L346 0 336 7H205Z" fill="#a9c8b7" />
-        <path
-          d="M-318-9C-306-15-284-17-262-18V18C-284 17-306 15-318 9-322 5-322-5-318-9Z"
-          fill="#1f4a37"
-        />
-        <path d="M-300-8-270-12" stroke="#4f8a6d" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-        <g
-          stroke="#1f4a37"
-          strokeOpacity="0.7"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray="0.1 11"
-          fill="none"
-        >
-          <path d="M-230-23H200" />
-          <path d="M-230 23H200" />
+        <g transform="scale(0.9)">
+          {/* Landing legs */}
+          <g fill="none" stroke="url(#dr-dark)" strokeWidth="9" strokeLinecap="round">
+            <path d="M-70 95C-120 130-140 170-130 215" />
+            <path d="M70 95C120 130 140 170 130 215" />
+            <path d="M-130 215h-34M130 215h34" strokeWidth="11" />
+          </g>
+
+          {/* Rear arms and motors (smaller, higher) */}
+          {[-1, 1].map((d) => (
+            <g key={`r${d}`}>
+              <path
+                d={`M${d * 40} -10 L${d * 215} -92`}
+                stroke="url(#dr-arm)"
+                strokeWidth="26"
+                strokeLinecap="round"
+              />
+              <rect
+                x={d * 215 - 22}
+                y="-132"
+                width="44"
+                height="52"
+                rx="12"
+                fill="url(#dr-dark)"
+              />
+              <ellipse
+                cx={d * 215}
+                cy="-136"
+                rx="92"
+                ry="12"
+                fill="#fff"
+                opacity="0.22"
+                filter="url(#ps-rotor)"
+              >
+                <animate
+                  attributeName="rx"
+                  values="92;70;92"
+                  dur="0.22s"
+                  repeatCount="indefinite"
+                />
+              </ellipse>
+              <path
+                d={`M${d * 215 - 92} -136H${d * 215 + 92}`}
+                stroke="#0e2a1f"
+                strokeWidth="4"
+                strokeLinecap="round"
+                opacity="0.8"
+              />
+            </g>
+          ))}
+
+          {/* Body */}
+          <path
+            d="M-92 -6C-92-58-50-84 0-84S92-58 92-6C92 38 60 70 0 74-60 70-92 38-92-6Z"
+            fill="url(#dr-body)"
+          />
+          <path
+            d="M-60-52C-30-72 30-72 60-52"
+            stroke="#fff"
+            strokeOpacity="0.7"
+            strokeWidth="5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M-70 4H70"
+            stroke="#2f7a55"
+            strokeWidth="5"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+          <circle cx="0" cy="-34" r="9" fill="#9be7bf" />
+          <circle cx="0" cy="-34" r="4" fill="#fff" />
+          <path
+            d="M-58 30h24M34 30h24"
+            stroke="#1f4a37"
+            strokeWidth="5"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+
+          {/* Camera gimbal */}
+          <rect x="-20" y="68" width="40" height="22" rx="8" fill="url(#dr-dark)" />
+          <circle cx="0" cy="106" r="26" fill="url(#dr-dark)" />
+          <circle cx="0" cy="106" r="15" fill="#06180f" />
+          <circle cx="0" cy="106" r="8" fill="#3fbf87" />
+          <circle cx="-3" cy="102" r="3" fill="#fff" />
+
+          {/* Front arms and motors (larger, lower) */}
+          {[-1, 1].map((d) => (
+            <g key={`f${d}`}>
+              <path
+                d={`M${d * 70} 14 L${d * 262} 52`}
+                stroke="url(#dr-arm)"
+                strokeWidth="32"
+                strokeLinecap="round"
+              />
+              <rect
+                x={d * 262 - 28}
+                y="-2"
+                width="56"
+                height="64"
+                rx="14"
+                fill="url(#dr-dark)"
+              />
+              <rect
+                x={d * 262 - 28}
+                y="-2"
+                width="56"
+                height="12"
+                rx="6"
+                fill="#3fbf87"
+                opacity="0.8"
+              />
+              <ellipse
+                cx={d * 262}
+                cy="-8"
+                rx="112"
+                ry="15"
+                fill="#fff"
+                opacity="0.26"
+                filter="url(#ps-rotor)"
+              >
+                <animate
+                  attributeName="rx"
+                  values="112;84;112"
+                  dur="0.2s"
+                  repeatCount="indefinite"
+                />
+              </ellipse>
+              <path
+                d={`M${d * 262 - 112} -8H${d * 262 + 112}`}
+                stroke="#0e2a1f"
+                strokeWidth="5"
+                strokeLinecap="round"
+                opacity="0.8"
+              />
+            </g>
+          ))}
         </g>
       </g>
     </svg>
