@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796224169411,
+      "tag": "0000_acoustic_blade",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796224170799,
+      "tag": "0001_rls_and_minutes_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796302990566,
+      "tag": "0002_employee_teams",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796840572008,
+      "tag": "0003_meeting_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797151873563,
+      "tag": "0004_meeting_reminders",
+      "breakpoints": true
+    }
+  ]
+}

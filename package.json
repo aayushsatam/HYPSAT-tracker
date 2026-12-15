@@ -1,0 +1,34 @@
+{
+  "name": "project-tracker",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "test": "npm test -w server",
+    "demo": "npm run demo -w server",
+    "demo:live": "npm run demo -w server -- --live",
+    "send-test": "npm run send-test -w server --",
+    "seed:online": "npm run seed:online -w server",
+    "reset:demo-password": "npm run reset:demo-password -w server",
+    "deploy:vercel": "node scripts/deploy-vercel.js",
+    "connect:zoom": "node scripts/connect-zoom-vercel.js",
+    "relay": "npm run relay -w server",
+    "app": "npm run app -w server",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1"
+  }
+}
