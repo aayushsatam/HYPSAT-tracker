@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { LogoMark } from '@/components/brand/logo';
-import { BuddyProvider } from '@/components/buddy';
 import { Clock } from '@/components/clock';
 import { ChangePassword } from '@/components/change-password';
 import { BrandLoader } from '@/components/brand/loader';
@@ -27,10 +26,6 @@ import { cn } from '@/lib/utils';
 // Moving between pages reuses data this fresh instead of loading it again.
 const CORE_FRESH_MS = 20_000;
 const EXTRAS_FRESH_MS = 90_000;
-
-/** Buddy is only for people who may schedule meetings. */
-const BuddyWrap = ({ enabled, children }) =>
-  enabled ? <BuddyProvider>{children}</BuddyProvider> : children;
 
 export default function AppLayout({ children }) {
   const router = usePortalRouter();
@@ -189,7 +184,7 @@ export default function AppLayout({ children }) {
       >
         <Reminders />
         <MeetingReminders />
-        <BuddyWrap enabled={user.globalRole === 'admin' || Boolean(user.canAssignWork)}>
+        <>
           <div className="backdrop relative flex h-dvh overflow-hidden">
             <div
               className={cn(
@@ -232,7 +227,7 @@ export default function AppLayout({ children }) {
               </main>
             </div>
           </div>
-        </BuddyWrap>
+        </>
       </WorkspaceContext.Provider>
     </AuthContext.Provider>
   );

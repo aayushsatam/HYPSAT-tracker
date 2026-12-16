@@ -7,10 +7,12 @@ const users = require('./users');
 const LIMIT = 150;
 
 const AUDIT_TEXT = {
+  'project.start': 'started the project',
+  'project.amend': 'changed the project',
+  // Older projects were signed before they started.
   'project.request_signoff': 'sent the project for signing',
-  'project.amend': 'changed the signed project. Everyone must sign again',
   'signature.sign': 'signed the project',
-  'project.lock': 'added the last signature. The project is now locked and active',
+  'project.lock': 'added the last signature. The project is now active',
 };
 
 /** `isLead` decides whether draft reports are mentioned at all. */
@@ -23,9 +25,10 @@ async function buildFeed(projectId, { isLead }) {
       .orderBy(desc(column))
       .limit(LIMIT)
       .then(withIds);
-  const [messages, audit, checkins, tasks, reports, minutes, meetings] =
+  const [messages, workUpdates, audit, checkins, tasks, reports, minutes, meetings] =
     await Promise.all([
       latest(t.messages, t.messages.at),
+      latest(t.workUpdates, t.workUpdates.createdAt),
       db
         .select()
         .from(t.auditLogs)
@@ -73,6 +76,11 @@ async function buildFeed(projectId, { isLead }) {
   const toMeeting = (meetingId, tab) => ({ link: { meetingId: String(meetingId), tab } });
 
   for (const m of messages) add(`msg:${m._id}`, 'message', m.at, m.userId, m.text);
+  for (const u of workUpdates) {
+    add(`work:${u._id}`, 'workupdate', u.createdAt, u.userId, u.text, {
+      link: { tab: 'workplace' },
+    });
+  }
   for (const a of audit) {
     add(`log:${a._id}`, 'event', a.at, a.actorId, AUDIT_TEXT[a.action]);
   }
@@ -90,7 +98,7 @@ async function buildFeed(projectId, { isLead }) {
     );
   }
   for (const t of tasks) {
-    const extra = { assigneeId: t.assigneeId, task: t.title, link: { tab: 'tasks' } };
+    const extra = { assigneeId: t.assigneeId, task: t.title };
     add(`task:${t._id}`, 'assigned', t.assignedAt, t.createdBy, 'assigned a task', extra);
     if (t.status === 'done') {
       add(`done:${t._id}`, 'done', t.completedAt, t.assigneeId, 'finished a task', extra);

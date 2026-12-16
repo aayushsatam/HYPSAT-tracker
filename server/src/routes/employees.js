@@ -24,15 +24,11 @@ router.get('/', async (req, res) => {
 router.get('/sheet', async (req, res) => {
   const people = await employees.list(req.user);
   if (!people.length) throw new HttpError(404, 'There are no employees yet');
-  pdf.employeeSheet(
-    res,
-    people,
-    [
-      ...TEAMS.map((key) => [key, TEAM_NAMES[key]]),
-      // Older records without a team still belong on the sheet.
-      ...(people.some((e) => !TEAMS.includes(e.team)) ? [[null, 'No team yet']] : []),
-    ],
-  );
+  pdf.employeeSheet(res, people, [
+    ...TEAMS.map((key) => [key, TEAM_NAMES[key]]),
+    // Older records without a team still belong on the sheet.
+    ...(people.some((e) => !TEAMS.includes(e.team)) ? [[null, 'No team yet']] : []),
+  ]);
 });
 
 router.get('/whatsapp', async (req, res) => {

@@ -1,4 +1,4 @@
-// Helpers shared by the calendar, the meeting reminders and Buddy.
+// Helpers shared by the calendar, the meeting reminders.
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;

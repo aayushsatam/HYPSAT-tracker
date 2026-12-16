@@ -581,185 +581,6 @@ html:not(.dark) .stat-tile[aria-pressed='true'] > span {
   color: #ffffff;
 }
 
-/* "Schedule with Buddy": a button with a slowly turning green glow. */
-@property --buddy-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-.buddy-btn {
-  position: relative;
-  isolation: isolate;
-  border: 2px solid transparent;
-  background:
-    linear-gradient(var(--surface-2, #121212), var(--surface-2, #121212)) padding-box,
-    conic-gradient(from var(--buddy-angle), #2f8a5b, #84c9a0, #cdeedb, #4fd1a5, #2f8a5b)
-      border-box;
-  animation: buddy-spin 3.5s linear infinite;
-  box-shadow: 0 0 18px color-mix(in srgb, #2f8a5b 45%, transparent);
-}
-.buddy-btn:hover {
-  box-shadow: 0 0 28px color-mix(in srgb, #84c9a0 70%, transparent);
-}
-@keyframes buddy-spin {
-  to {
-    --buddy-angle: 360deg;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .buddy-btn {
-    animation: none;
-  }
-}
-
-/* Buddy's popup: a row of bars that moves with listening, thinking and speaking. */
-.buddy-wave {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 3.5rem;
-}
-.buddy-wave i {
-  width: 5px;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: linear-gradient(#84c9a0, #2f8a5b);
-  transition: height 0.4s ease;
-}
-.buddy-wave-idle i {
-  opacity: 0.45;
-}
-.buddy-wave-listening i {
-  animation: buddy-bar 1.3s ease-in-out infinite;
-}
-.buddy-wave-speaking i {
-  animation: buddy-bar 0.7s ease-in-out infinite;
-}
-.buddy-wave-thinking i {
-  animation: buddy-think 1s ease-in-out infinite;
-}
-.buddy-wave i:nth-child(1) {
-  animation-delay: 0s;
-}
-.buddy-wave i:nth-child(2) {
-  animation-delay: 0.12s;
-}
-.buddy-wave i:nth-child(3) {
-  animation-delay: 0.24s;
-}
-.buddy-wave i:nth-child(4) {
-  animation-delay: 0.36s;
-}
-.buddy-wave i:nth-child(5) {
-  animation-delay: 0.24s;
-}
-.buddy-wave i:nth-child(6) {
-  animation-delay: 0.12s;
-}
-.buddy-wave i:nth-child(7) {
-  animation-delay: 0s;
-}
-@keyframes buddy-bar {
-  0%,
-  100% {
-    height: 0.5rem;
-  }
-  50% {
-    height: 2.6rem;
-  }
-}
-@keyframes buddy-think {
-  0%,
-  100% {
-    height: 0.5rem;
-    opacity: 0.4;
-  }
-  50% {
-    height: 1.1rem;
-    opacity: 1;
-  }
-}
-.buddy-glow {
-  background: radial-gradient(
-    60% 100% at 50% 0%,
-    color-mix(in srgb, #2f8a5b 28%, transparent),
-    transparent
-  );
-}
-.buddy-msg {
-  animation: buddy-in 0.28s ease-out both;
-}
-@keyframes buddy-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-}
-.buddy-dots {
-  display: inline-flex;
-  gap: 4px;
-  padding: 0.6rem 0.8rem;
-  border-radius: 1rem;
-  background: var(--surface-2);
-}
-.buddy-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #2f8a5b;
-  animation: buddy-bounce 1s ease-in-out infinite;
-}
-.buddy-dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.buddy-dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes buddy-bounce {
-  0%,
-  80%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  40% {
-    transform: translateY(-5px);
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .buddy-wave i,
-  .buddy-msg,
-  .buddy-dots i {
-    animation: none !important;
-  }
-}
-
-/* A meeting Buddy has just scheduled glows for a few seconds on the Meetings page. */
-.buddy-fresh {
-  animation: buddy-fresh 5s ease-out both;
-}
-@keyframes buddy-fresh {
-  0%,
-  70% {
-    box-shadow:
-      0 0 0 2px #2f8a5b,
-      0 0 28px color-mix(in srgb, #2f8a5b 55%, transparent);
-  }
-  100% {
-    box-shadow:
-      0 0 0 2px transparent,
-      0 0 0 transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .buddy-fresh {
-    animation: none;
-    box-shadow: 0 0 0 2px #2f8a5b;
-  }
-}
-
 /* The meetings calendar (FullCalendar), in the app's colours. */
 .meeting-calendar .fc {
   --fc-border-color: var(--line);
@@ -1005,4 +826,17 @@ html:not(.dark) .stat-tile[aria-pressed='true'] > span {
 }
 .meeting-calendar .fc-theme-standard .fc-popover-header {
   background: var(--surface-2);
+}
+
+/* The project page switcher: the open tab is a glowing green gradient. */
+.project-tabs [data-slot='tabs-trigger'][data-state='active'] {
+  background: linear-gradient(135deg, #1d5a3e 0%, #2f8a5b 55%, #4fa577 100%);
+  color: #ffffff;
+  box-shadow:
+    0 6px 18px -4px rgba(47, 138, 91, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.project-tabs [data-slot='tabs-trigger'][data-state='active'] span {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }

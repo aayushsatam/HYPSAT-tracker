@@ -3,7 +3,7 @@ const { db, t, withIds } = require('../db');
 const users = require('./users');
 const { claimKey, releaseKey } = require('./notify');
 const mailer = require('./mailer');
-const { DAY_MS, localDate } = require('./dates');
+const { DAY_MS } = require('./dates');
 const clock = require('./clock');
 
 /** The unique key is claimed before sending, so re-runs send nothing twice. */
@@ -18,26 +18,6 @@ async function sendOnce(key, userId, subject, text) {
     console.error('Reminder failed:', err.message);
     return 0;
   }
-}
-
-/** At most one signature reminder per signer per day. */
-async function remindSigners() {
-  let sent = 0;
-  const pending = withIds(
-    await db.select().from(t.projects).where(eq(t.projects.status, 'pending_signatures')),
-  );
-  for (const p of pending) {
-    const day = localDate(clock.now(), p.timezone);
-    for (const userId of p.pendingSignerIds) {
-      sent += await sendOnce(
-        `sign:${p.id}:${p.revision}:${userId}:${day}`,
-        userId,
-        `Signature needed: ${p.title}`,
-        `Please review and sign "${p.title}".`,
-      );
-    }
-  }
-  return sent;
 }
 
 /**
@@ -98,4 +78,4 @@ async function remindMeetings() {
   return sent;
 }
 
-module.exports = { remindSigners, remindMeetings };
+module.exports = { remindMeetings };

@@ -1,5 +1,5 @@
 // Keeps copies of the signed documents and task sheets in a folder on the
-// computer that runs the relay: one sub-folder per employee.
+// computer that runs the relay: one sub-folder per partner.
 const fs = require('node:fs');
 const path = require('node:path');
 const { and, asc, eq, ne } = require('drizzle-orm');
@@ -18,7 +18,7 @@ const safe = (value) =>
 const tail = (id) => String(id).slice(-6);
 
 /**
- * Rewrites the files of employees whose work changed. `seen` remembers what was
+ * Rewrites the files of partners whose work changed. `seen` remembers what was
  * already written. Returns the number of files written.
  */
 async function syncRecords(folder, seen) {

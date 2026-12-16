@@ -1,4 +1,4 @@
-// Buddy's voice and the chime, shared by the assistant and the meeting reminders.
+// The chime and the spoken voice for the meeting reminders.
 
 // Natural-sounding women's voices first (Edge's online ones are the best),
 // then the usual ones on Windows, Mac, Android and Chrome.

@@ -32,7 +32,6 @@ afterEach(() => jest.restoreAllMocks());
 
 async function setup() {
   const ctx = await makeProject(app);
-  await ctx.signAll();
   const meeting = withId(
     (await db.select().from(t.meetings).orderBy(asc(t.meetings.scheduledAt)))[0],
   );

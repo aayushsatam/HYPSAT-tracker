@@ -75,9 +75,7 @@ async function main() {
   console.log(`
 Done: new password set for ${changed} sample accounts.`);
   console.log('  Boss:     https://your-site.vercel.app/boss      boss@demo.test');
-  console.log(
-    '  Employee: https://your-site.vercel.app/employee  member@demo.test',
-  );
+  console.log('  Employee: https://your-site.vercel.app/employee  member@demo.test');
 }
 
 if (require.main === module) {

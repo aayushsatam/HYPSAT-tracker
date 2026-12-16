@@ -1,31 +1,14 @@
 const { createHash } = require('node:crypto');
 const { z } = require('zod');
-const { and, eq, inArray, sql } = require('drizzle-orm');
-const { db, t, first, isUniqueViolation } = require('../db');
+const { and, eq, inArray } = require('drizzle-orm');
+const { db, t, first } = require('../db');
 const users = require('./users');
 const { shape } = require('./projectStore');
 const { HttpError, objectId } = require('./http');
 const { withProjectLock } = require('./projectLock');
 const projects = require('./projects');
 const lifecycle = require('./lifecycle');
-const audit = require('./audit');
 const clock = require('./clock');
-
-const signSchema = z.discriminatedUnion('type', [
-  z.strictObject({
-    type: z.literal('typed'),
-    signature: z.string().trim().min(2).max(100),
-    documentHash: z.string().length(64),
-  }),
-  z.strictObject({
-    type: z.literal('drawn'),
-    signature: z
-      .string()
-      .max(500_000)
-      .regex(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/, 'Must be a PNG image'),
-    documentHash: z.string().length(64),
-  }),
-]);
 
 const amendSchema = z.strictObject({
   changes: projects.updateSchema.default({}),
@@ -57,21 +40,21 @@ function buildSnapshot(content, members) {
 const hashSnapshot = (snapshot) =>
   createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
 
-function signingState(project, snapshot) {
-  const signers = snapshot.members.filter((m) => m.mustSign).map((m) => m.userId);
-  if (!signers.length) throw new HttpError(400, 'At least one member must sign');
+/** Everything a revision of the project covers, recorded as it goes live. */
+function liveState(project, snapshot) {
   return {
-    status: 'pending_signatures',
+    status: 'active',
     revision: project.revision + 1,
     signingSnapshot: snapshot,
     documentHash: hashSnapshot(snapshot),
-    pendingSignerIds: signers,
-    activatedAt: null,
+    pendingSignerIds: [],
+    // The weekly meetings count from here, so a change starts them afresh.
+    activatedAt: clock.now(),
   };
 }
 
-/** Writes the new signing state, only if we still hold the lock. */
-async function commitSigningState(project, update) {
+/** Writes the new state, only if we still hold the lock. */
+async function commitState(project, update) {
   const saved = first(
     await db
       .update(t.projects)
@@ -91,19 +74,25 @@ async function commitSigningState(project, update) {
 const membersOf = async (projectId) =>
   db.select().from(t.projectMembers).where(eq(t.projectMembers.projectId, projectId));
 
-function requestSignoff(projectId) {
+/** Starts a draft: it goes live at once, with its meetings. */
+function start(projectId) {
   return withProjectLock(projectId, ['draft'], async (project) => {
     projects.assertFutureDeadline(project);
     const members = await membersOf(projectId);
+    if (!members.some((m) => m.projectRole === 'lead')) {
+      throw new HttpError(409, 'A project needs at least one lead');
+    }
     const snapshot = buildSnapshot(project, members);
-    return commitSigningState(project, signingState(project, snapshot));
+    const saved = await commitState(project, liveState(project, snapshot));
+    await lifecycle.onActivated(saved.id);
+    return saved;
   });
 }
 
-/** Changes signed (or being signed) content. All old signatures stop counting. */
+/** Changes a running project. Its future meetings are planned again. */
 function amend(projectId, input) {
   const { changes, upsertMembers, removeMemberIds } = input;
-  return withProjectLock(projectId, ['pending_signatures', 'active'], async (project) => {
+  return withProjectLock(projectId, ['active'], async (project) => {
     const content = { ...contentOf(project), ...changes };
     if (changes.deadline || changes.timezone) projects.assertFutureDeadline(content);
 
@@ -130,10 +119,9 @@ function amend(projectId, input) {
       throw new HttpError(400, 'The amendment changes nothing');
     }
 
-    // Invalidate signatures first: if a later write fails, nothing stays signed.
-    const saved = await commitSigningState(project, {
+    const saved = await commitState(project, {
       ...content,
-      ...signingState(project, snapshot),
+      ...liveState(project, snapshot),
     });
     if (removeMemberIds.length) {
       await db
@@ -159,87 +147,15 @@ function amend(projectId, input) {
         });
     }
     await lifecycle.onAmended(saved);
+    await lifecycle.onActivated(saved.id);
     return saved;
   });
 }
 
-async function sign(project, user, input, ip) {
-  if (project.status !== 'pending_signatures') {
-    throw new HttpError(409, 'This project is not awaiting signatures');
-  }
-  if (input.documentHash !== project.documentHash) {
-    throw new HttpError(409, 'The document changed. Reload and review it again.');
-  }
-  const userId = user.id;
-  if (
-    !project.signingSnapshot.members.some(
-      (m) => m.userId === String(userId) && m.mustSign,
-    )
-  ) {
-    throw new HttpError(403, 'You are not a required signer');
-  }
-  const { revision, documentHash } = project;
-  let duplicate = false;
-  try {
-    await db.insert(t.signatures).values({
-      projectId: project.id,
-      revision,
-      userId,
-      type: input.type,
-      signature: input.signature,
-      signedAt: clock.now(),
-      ip,
-      documentHash,
-    });
-  } catch (err) {
-    if (!isUniqueViolation(err)) throw err;
-    // Carry on: if an earlier attempt saved the signature but stopped before
-    // the update below, this finishes it. Otherwise the guard rejects it.
-    duplicate = true;
-  }
-
-  // One atomic step: remove this signer and, if none remain, lock the project.
-  const remaining = sql`array_remove(${t.projects.pendingSignerIds}, ${userId}::uuid)`;
-  const updated = first(
-    await db
-      .update(t.projects)
-      .set({
-        pendingSignerIds: remaining,
-        status: sql`case when cardinality(${remaining}) = 0 then 'active' else 'pending_signatures' end`,
-        activatedAt: sql`case when cardinality(${remaining}) = 0 then ${clock.now()}::timestamptz else null end`,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(t.projects.id, project.id),
-          eq(t.projects.status, 'pending_signatures'),
-          eq(t.projects.revision, revision),
-          eq(t.projects.documentHash, documentHash),
-          sql`${userId}::uuid = any(${t.projects.pendingSignerIds})`,
-        ),
-      )
-      .returning(),
-  );
-  if (!updated) {
-    throw new HttpError(
-      409,
-      duplicate ? 'You have already signed' : 'The document changed. Reload it.',
-    );
-  }
-  await audit.record(userId, 'signature.sign', project.id);
-  if (updated.status === 'active') {
-    await audit.record(userId, 'project.lock', project.id);
-    await lifecycle.onActivated(updated.id);
-  }
-  return shape(updated);
-}
-
 module.exports = {
-  signSchema,
   amendSchema,
   buildSnapshot,
   hashSnapshot,
-  requestSignoff,
+  start,
   amend,
-  sign,
 };

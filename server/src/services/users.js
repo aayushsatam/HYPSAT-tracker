@@ -1,4 +1,4 @@
-const { eq, asc } = require('drizzle-orm');
+const { and, asc, eq, isNull } = require('drizzle-orm');
 const { getTableColumns } = require('drizzle-orm');
 const { db, t, first, withIds } = require('../db');
 
@@ -18,18 +18,40 @@ const toPublic = (u) => ({
   canAssignWork: u.canAssignWork,
 });
 
+const alive = isNull(t.users.deletedAt);
+
 const findById = async (id) =>
-  first(await db.select(publicColumns).from(t.users).where(eq(t.users.id, id)));
+  first(
+    await db
+      .select(publicColumns)
+      .from(t.users)
+      .where(and(eq(t.users.id, id), alive)),
+  );
 
 const findByEmail = async (email) =>
-  first(await db.select(publicColumns).from(t.users).where(eq(t.users.email, email)));
+  first(
+    await db
+      .select(publicColumns)
+      .from(t.users)
+      .where(and(eq(t.users.email, email), alive)),
+  );
 
 /** Includes `passwordHash`: only for checking a password. */
 const findWithHashByEmail = async (email) =>
-  first(await db.select().from(t.users).where(eq(t.users.email, email)));
+  first(
+    await db
+      .select()
+      .from(t.users)
+      .where(and(eq(t.users.email, email), alive)),
+  );
 
 const findWithHashById = async (id) =>
-  first(await db.select().from(t.users).where(eq(t.users.id, id)));
+  first(
+    await db
+      .select()
+      .from(t.users)
+      .where(and(eq(t.users.id, id), alive)),
+  );
 
 /** Map of id -> name for a list of ids. */
 async function namesOf(ids) {
@@ -44,7 +66,9 @@ async function namesOf(ids) {
 }
 
 const listByName = async () =>
-  withIds(await db.select(publicColumns).from(t.users).orderBy(asc(t.users.name)));
+  withIds(
+    await db.select(publicColumns).from(t.users).where(alive).orderBy(asc(t.users.name)),
+  );
 
 module.exports = {
   publicColumns,

@@ -6,7 +6,7 @@ const { createHash, randomBytes } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const { z } = require('zod');
 const config = require('../config');
-const { and, asc, eq, ne, or, sql } = require('drizzle-orm');
+const { and, asc, eq, isNull, ne, or, sql } = require('drizzle-orm');
 const { db, t, first, isUniqueViolation } = require('../db');
 const mailer = require('./mailer');
 const whatsapp = require('./whatsapp');
@@ -129,8 +129,12 @@ const present = (u) => ({
 /** A boss manages the people they added; an admin manages everyone else. */
 const scopeFor = (boss) =>
   boss.globalRole === 'admin'
-    ? and(ne(t.users.id, boss.id), eq(t.users.globalRole, 'user'))
-    : eq(t.users.addedBy, boss.id);
+    ? and(
+        ne(t.users.id, boss.id),
+        eq(t.users.globalRole, 'user'),
+        isNull(t.users.deletedAt),
+      )
+    : and(eq(t.users.addedBy, boss.id), isNull(t.users.deletedAt));
 
 async function list(boss) {
   const rows = await db
@@ -281,13 +285,36 @@ async function remove(boss, id) {
         .from(t.projectMembers)
         .where(eq(t.projectMembers.userId, id)),
     ));
-  if (!isWaiting(user) || used) {
-    throw new HttpError(
-      409,
-      'Only someone who never signed in and has no work can be removed',
-    );
+  // Nothing ever tied to them: erase the account completely.
+  if (isWaiting(user) && !used) {
+    await db.delete(t.users).where(eq(t.users.id, user.id));
+    return;
   }
-  await db.delete(t.users).where(eq(t.users.id, user.id));
+  // Otherwise keep their name on what they signed and did, but close the
+  // account: no sign-in, no messages, and the email can be used again.
+  await db.transaction(async (tx) => {
+    await tx
+      .update(t.users)
+      .set({
+        deletedAt: clock.now(),
+        email: `removed-${user.id}@removed.test`,
+        passwordHash: await unusableHash(),
+        invite: null,
+        mustChangePassword: false,
+        phone: '',
+        whatsappOptIn: false,
+        canAssignWork: false,
+        canCreateProjects: false,
+        sessionVersion: sql`${t.users.sessionVersion} + 1`,
+        updatedAt: clock.now(),
+      })
+      .where(eq(t.users.id, user.id));
+    // They are no longer invited to meetings.
+    await tx
+      .update(t.workMeetings)
+      .set({ attendeeIds: sql`array_remove(${t.workMeetings.attendeeIds}, ${id}::uuid)` })
+      .where(sql`${id}::uuid = any(${t.workMeetings.attendeeIds})`);
+  });
 }
 
 /** Uses an invite once, atomically, and sets the employee's own password. */

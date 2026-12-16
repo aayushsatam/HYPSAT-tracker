@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { and, count, eq, inArray } = require('drizzle-orm');
+const { and, count, eq, inArray, isNull } = require('drizzle-orm');
 const { db, t, first, withId, withIds } = require('../db');
 const { notify } = require('./notify');
 const zoom = require('./zoom');
@@ -42,7 +42,7 @@ function readLink(value, ctx) {
 
 const meetingFields = z.strictObject({
   createZoom: z.boolean().default(false),
-  // A meeting with no link, such as one in a room. Buddy schedules these.
+  // A meeting with no link, such as one in a room.
   noLink: z.boolean().default(false),
   // Minutes before the start to remind everyone; leave out for a day and an hour.
   reminders: z.array(z.number().int().min(1).max(10080)).min(1).max(8).optional(),
@@ -96,7 +96,7 @@ async function checkInput(input) {
   const [{ found }] = await db
     .select({ found: count() })
     .from(t.users)
-    .where(inArray(t.users.id, wanted));
+    .where(and(inArray(t.users.id, wanted), isNull(t.users.deletedAt)));
   if (found !== wanted.length) {
     throw new HttpError(404, 'One of those people was not found');
   }

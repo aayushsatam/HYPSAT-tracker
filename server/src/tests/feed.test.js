@@ -9,7 +9,6 @@ const app = createApp();
 
 async function setup() {
   const ctx = await makeProject(app);
-  await ctx.signAll();
   return ctx;
 }
 const feed = async (user, url) =>
@@ -58,8 +57,13 @@ describe('project feed', () => {
     expect(meetings[0].title).toMatch(/team meeting$/);
   });
 
-  it('shows signing, task assignment and completion', async () => {
+  it('shows the start, task assignment and completion', async () => {
     const { lead, member, url } = await setup();
+    await member.agent
+      .post(`${url}/workplace/updates`)
+      .send({ text: 'Drafted the MOU' })
+      .expect(201);
+    clock.advanceDays(0.05);
     const created = await lead.agent
       .post(`${url}/actions`)
       .send({ title: 'Mount camera', assigneeId: member.id, dueDate: '2098-01-01' })
@@ -70,7 +74,12 @@ describe('project feed', () => {
       .send({ status: 'done' })
       .expect(200);
     const items = await feed(lead, url);
-    expect(items.filter((i) => i.text === 'signed the project')).toHaveLength(3);
+    expect(items.find((i) => i.type === 'workupdate')).toMatchObject({
+      text: 'Drafted the MOU',
+      actor: { name: member.name },
+      link: { tab: 'workplace' },
+    });
+    expect(items.filter((i) => i.text === 'started the project')).toHaveLength(1);
     const assigned = items.find((i) => i.type === 'assigned');
     expect(assigned).toMatchObject({
       task: 'Mount camera',

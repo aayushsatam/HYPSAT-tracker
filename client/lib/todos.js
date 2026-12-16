@@ -19,16 +19,11 @@ async function projectTodos(summary, user) {
   });
   const isLead = myRole === 'lead';
 
-  if (project.status === 'pending_signatures') {
-    return project.pendingSignerIds.includes(user.id)
-      ? [todo('Read and sign the project', 'Sign', `${base}?tab=about`)]
-      : [];
-  }
   if (project.status === 'draft') {
     return isLead
       ? [
           todo(
-            'Finish the draft and send it for signing',
+            'Finish the draft and start the project',
             'Open draft',
             `${base}?tab=about`,
           ),

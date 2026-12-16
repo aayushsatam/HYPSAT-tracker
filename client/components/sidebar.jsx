@@ -11,7 +11,6 @@ import {
   Briefcase,
   CircleHelp,
   Hash,
-  ListChecks,
   LogOut,
   Phone,
   Plus,
@@ -33,7 +32,6 @@ import { useWorkspace } from '@/lib/workspace';
 import { teamName } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 import { stripPortal } from '@/lib/portal';
-import { myAction } from '@/lib/work';
 import { Logo } from '@/components/brand/logo';
 
 function Item({ href, icon: Icon, label, count, active, muted, hint }) {
@@ -102,16 +100,13 @@ export function Sidebar() {
   const pathname = stripPortal(fullPath);
   const router = usePortalRouter();
   const { user } = useAuth();
-  const { projects, todos, tasks, assignments, meetings } = useWorkspace();
+  const { projects, todos, meetings } = useWorkspace();
   const [menuOpen, setMenuOpen] = useState(false);
   const meetingsSoon = meetings.filter(isSoon).length;
-  const waitingWork = assignments.filter(myAction).length;
+  const waitingWork = new Set(todos.map((t) => t.projectId)).size;
   const action = useAction();
   const canCreate =
     user.globalRole === 'admin' || user.canCreateProjects || user.canAssignWork;
-  const openTasks = tasks.filter(
-    (t) => t.status !== 'done' && t.project.status !== 'completed',
-  ).length;
   const onSettingsPage = ['/profile', '/help', '/admin'].includes(pathname);
 
   return (
@@ -150,7 +145,7 @@ export function Sidebar() {
         href="/reminders"
         icon={BellRing}
         label="Reminders"
-        count={meetingsSoon}
+        count={meetingsSoon + todos.length}
         active={pathname === '/reminders'}
       />
       <Item href="/points" icon={Award} label="Points" active={pathname === '/points'} />
@@ -160,13 +155,6 @@ export function Sidebar() {
         label="Project to-dos"
         count={todos.length}
         active={pathname === '/todos'}
-      />
-      <Item
-        href="/tasks"
-        icon={ListChecks}
-        label="Project tasks"
-        hint={openTasks ? `${openTasks} open` : undefined}
-        active={pathname === '/tasks'}
       />
 
       {/* Projects take all the space that is left, and scroll on their own. */}

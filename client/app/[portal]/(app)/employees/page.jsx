@@ -318,24 +318,24 @@ function EmployeeRow({ employee, onChange, onInvitation }) {
               >
                 <Mail /> New invitation
               </Button>
-              <Confirm
-                trigger={
-                  <Button size="sm" variant="outline" disabled={action.busy}>
-                    <Trash2 /> Remove
-                  </Button>
-                }
-                title={`Remove ${employee.name}?`}
-                description="Possible only if they have no work, meetings or projects."
-                confirmLabel="Remove"
-                onConfirm={() =>
-                  action.run(async () => {
-                    await api(base, { method: 'DELETE' });
-                    await onChange();
-                  }, 'Removed')
-                }
-              />
             </>
           )}
+          <Confirm
+            trigger={
+              <Button size="sm" variant="outline" disabled={action.busy}>
+                <Trash2 /> Delete
+              </Button>
+            }
+            title={`Delete ${employee.name}?`}
+            description="They can no longer sign in and are taken off meetings. What they signed and did stays on record with their name. A partner with no history is erased completely."
+            confirmLabel="Delete"
+            onConfirm={() =>
+              action.run(async () => {
+                await api(base, { method: 'DELETE' });
+                await onChange();
+              }, 'Deleted')
+            }
+          />
         </div>
 
         {setting && employee.waiting && (

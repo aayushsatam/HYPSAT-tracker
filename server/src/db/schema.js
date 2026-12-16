@@ -49,6 +49,9 @@ const users = pgTable(
     invite: jsonb('invite'),
     mustChangePassword: boolean('must_change_password').notNull().default(false),
     sessionVersion: integer('session_version').notNull().default(0),
+    // Set when the boss deletes a partner who has history: they can no longer
+    // sign in or be chosen, but what they signed and did stays on record.
+    deletedAt: ts('deleted_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -59,6 +62,7 @@ const users = pgTable(
 );
 
 // ------------------------------------------------------------- projects
+// 'pending_signatures' is no longer used; old rows are moved to 'active' by migration.
 const PROJECT_STATUSES = ['draft', 'pending_signatures', 'active', 'completed'];
 
 const projects = pgTable(
@@ -407,6 +411,42 @@ const messages = pgTable(
   (t) => [index('messages_project_at_idx').on(t.projectId, t.at)],
 );
 
+// ----------------------------------------------------------- workplace
+// What each partner reports to the admin, and the remarks anyone on the project
+// leaves under it. Only the author changes their own update.
+const workUpdates = pgTable(
+  'work_updates',
+  {
+    id: id(),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    text: text('text').notNull(),
+    createdAt: createdAt(),
+    editedAt: ts('edited_at'),
+  },
+  (t) => [index('work_updates_project_idx').on(t.projectId, t.createdAt)],
+);
+
+const workRemarks = pgTable(
+  'work_remarks',
+  {
+    id: id(),
+    updateId: uuid('update_id')
+      .notNull()
+      .references(() => workUpdates.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    text: text('text').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('work_remarks_update_idx').on(t.updateId, t.createdAt)],
+);
+
 const auditLogs = pgTable(
   'audit_logs',
   {
@@ -478,6 +518,8 @@ module.exports = {
   assignments,
   workMeetings,
   messages,
+  workUpdates,
+  workRemarks,
   auditLogs,
   outboxMessages,
   relayStatus,

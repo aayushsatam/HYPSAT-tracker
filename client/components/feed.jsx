@@ -10,6 +10,7 @@ import {
   PenLine,
   SendHorizontal,
   UserPlus,
+  Workflow,
 } from 'lucide-react';
 import { ErrorNote, Loading } from '@/components/shared';
 import { Button } from '@/components/ui/button';
@@ -70,7 +71,6 @@ function Open({ item, base }) {
     report: 'Open report',
     minutes: 'Open minutes',
     checkins: 'Open meeting',
-    tasks: 'See tasks',
   }[tab];
   return (
     <Link href={href} className="text-sm font-medium text-brand-5 hover:underline">
@@ -89,6 +89,33 @@ function Message({ item }) {
           <span className="text-muted-foreground">{time(item.at)}</span>
         </p>
         <p className="break-words whitespace-pre-wrap">{item.text}</p>
+      </div>
+    </li>
+  );
+}
+
+/** A workplace update, shown like a chat message from the person who wrote it. */
+function WorkMessage({ item, base }) {
+  return (
+    <li className="flex gap-3 py-2">
+      <Avatar name={item.actor?.name} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm">
+          <strong>{item.actor?.name}</strong>{' '}
+          <span className="text-muted-foreground">{time(item.at)}</span>
+        </p>
+        <div className="mt-1 rounded-2xl rounded-tl-md border-l-4 border-primary bg-surface-2 px-3.5 py-2.5">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-bold text-brand-5">
+            <Workflow className="size-3.5" /> Workplace update
+          </p>
+          <p className="break-words whitespace-pre-wrap">{item.text}</p>
+        </div>
+        <Link
+          href={`${base}?tab=workplace`}
+          className="mt-1 inline-block text-sm font-medium text-brand-5 hover:underline"
+        >
+          Open in Workplace
+        </Link>
       </div>
     </li>
   );
@@ -245,7 +272,12 @@ export function Feed({ projectId, canPost }) {
             const day = dayLabel(item.at);
             const divider = day !== lastDay;
             lastDay = day;
-            const Row = item.type === 'message' ? Message : Update;
+            const Row =
+              item.type === 'message'
+                ? Message
+                : item.type === 'workupdate'
+                  ? WorkMessage
+                  : Update;
             return (
               <Fragment key={item.id}>
                 {divider && (

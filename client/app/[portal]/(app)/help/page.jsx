@@ -7,8 +7,8 @@ const STAGES = [
     'The admin writes what will be done, sets a deadline and adds people.',
   ],
   [
-    'Everyone signs',
-    'Required people sign. After the last signature the text is locked.',
+    'Start the project',
+    'The admin starts it. The team sees it in Work, and weekly meetings begin.',
   ],
   [
     'Weekly check-ins',
@@ -66,8 +66,8 @@ export default function Help() {
             ))}
           </ol>
           <p className="mt-4 text-sm text-muted-foreground">
-            Steps 3 to 5 repeat every week until the deadline. Changing a signed project
-            means everyone signs again.
+            Steps 3 to 5 repeat every week until the deadline. Changing a running project
+            plans its future meetings again.
           </p>
         </CardContent>
       </Card>

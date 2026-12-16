@@ -31,14 +31,12 @@ it('runs the full project flow', async () => {
     model: 'mock-model',
   }));
 
-  const { lead, member, approver, url, signAll } = await makeProject(app);
+  const { lead, member, approver, url } = await makeProject(app);
 
-  // Signature reminders go out once, even if the job re-runs.
+  // The jobs can run twice without doing anything twice.
   await runJobs();
   await runJobs();
-  expect(send).toHaveBeenCalledTimes(3);
 
-  await signAll();
   await pdfBuffer(approver.agent, `${url}/pdf`)
     .expect(200)
     .expect('Content-Type', /pdf/)
@@ -106,8 +104,7 @@ it('runs the full project flow', async () => {
   const log = (await lead.agent.get(`${url}/audit`)).body.entries.map((e) => e.action);
   expect(log).toEqual(
     expect.arrayContaining([
-      'signature.sign',
-      'project.lock',
+      'project.start',
       'report.publish',
       'minutes.lock',
       'minutes.addendum',

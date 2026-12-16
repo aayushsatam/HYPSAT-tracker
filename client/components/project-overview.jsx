@@ -3,8 +3,8 @@ import {
   CalendarDays,
   Check,
   Flag,
+  Hourglass,
   Pencil,
-  PenLine,
   Users,
 } from 'lucide-react';
 import { formatDateTime, formatDay } from '@/lib/labels';
@@ -27,12 +27,11 @@ export function InfoPill({ icon: Icon, children, className }) {
 
 const STAGES = [
   { title: 'Write', icon: Pencil },
-  { title: 'Sign', icon: PenLine },
   { title: 'Weekly work', icon: CalendarClock },
   { title: 'Finished', icon: Flag },
 ];
-const STAGE_OF = { draft: 0, pending_signatures: 1, active: 2, completed: 4 };
-/** Where the project is: four stages on one line. */
+const STAGE_OF = { draft: 0, active: 1, completed: 3 };
+/** Where the project is: three stages on one line. */
 export function Roadmap({ status }) {
   const current = STAGE_OF[status];
   return (
@@ -99,31 +98,35 @@ function Fact({ icon: Icon, label, value }) {
 
 /** Four short facts that answer "how is this project doing?". */
 export function Facts({ project, members, meetings, hasMeetings }) {
-  const required = members.filter((m) => m.mustSign).length;
-  const pending = project.pendingSignerIds.length;
-  const signed = project.status === 'draft' ? 0 : Math.max(0, required - pending);
   const next = meetings.find(
     (m) => m.status === 'scheduled' && new Date(m.scheduledAt) > new Date(),
   );
+  const daysLeft = Math.ceil(
+    (new Date(`${project.deadline}T23:59:59`) - new Date()) / 86400000,
+  );
+  const left =
+    project.status === 'completed'
+      ? 'Finished'
+      : daysLeft < 0
+        ? `${-daysLeft} day${daysLeft === -1 ? '' : 's'} late`
+        : daysLeft === 0
+          ? 'Due today'
+          : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
 
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <Fact icon={CalendarDays} label="Deadline" value={formatDay(project.deadline)} />
+      <Fact icon={Hourglass} label="Time" value={left} />
       <Fact icon={Users} label="Team" value={members.length} />
       <Fact
-        icon={PenLine}
-        label="Signed"
-        value={project.status === 'draft' ? 'Not sent' : `${signed} of ${required}`}
-      />
-      <Fact
         icon={CalendarClock}
-        label="Meeting"
+        label="Next meeting"
         value={
           hasMeetings
             ? next
               ? formatDateTime(next.scheduledAt)
               : 'None'
-            : 'After signing'
+            : 'After it starts'
         }
       />
     </div>

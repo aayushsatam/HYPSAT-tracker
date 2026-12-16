@@ -95,7 +95,20 @@ describe('employees', () => {
     await login('my-own-password').expect(200);
     // No second link: the boss cannot take over an active account.
     await boss.agent.post(`${API}/${id}/invite`).expect(409);
-    await boss.agent.delete(`${API}/${id}`).expect(409);
+  });
+
+  it('deletes someone who signed in: closes the account, keeps the row', async () => {
+    const { boss, added, id } = await setup();
+    await accept(tokenIn(added.invitation.link));
+    await login('my-own-password').expect(200);
+    await boss.agent.delete(`${API}/${id}`).expect(204);
+    // Gone from the list and unable to sign in, with the same email free again.
+    const list = await boss.agent.get(API).expect(200);
+    expect(list.body.employees.some((e) => e.id === id)).toBe(false);
+    await login('my-own-password').expect(401);
+    const row = await byId(t.users, id);
+    expect(row.deletedAt).not.toBeNull();
+    expect(row.email).not.toBe('ravi@company.com');
   });
 
   it('expires old links and replaces them with new ones', async () => {

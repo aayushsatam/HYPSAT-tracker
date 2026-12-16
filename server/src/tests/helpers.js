@@ -40,7 +40,7 @@ async function makeUser(app, name, extra = {}) {
   return { agent, id, email, name };
 }
 
-/** A project awaiting signatures from a lead, a member and an approver. */
+/** A started project with a lead, a member and an approver. */
 async function makeProject(app, overrides = {}) {
   const lead = await makeUser(app, 'lead', { canCreateProjects: true });
   const member = await makeUser(app, 'member');
@@ -60,32 +60,8 @@ async function makeProject(app, overrides = {}) {
       .send({ email: user.email, projectRole, mustSign: true })
       .expect(201);
   }
-  const res = await lead.agent.post(`${url}/request-signoff`).expect(200);
-  const sign = async (user, extra = {}) => {
-    const current = (await user.agent.get(url)).body.project;
-    return user.agent.post(`${url}/signatures`).send({
-      type: 'typed',
-      signature: user.name,
-      documentHash: current.documentHash,
-      ...extra,
-    });
-  };
-  const signAll = async () => {
-    for (const user of [lead, member, approver]) {
-      const result = await sign(user);
-      if (result.status !== 201) throw new Error(JSON.stringify(result.body));
-    }
-  };
-  return {
-    lead,
-    member,
-    approver,
-    id,
-    url,
-    sign,
-    signAll,
-    project: res.body.project,
-  };
+  const res = await lead.agent.post(`${url}/start`).expect(200);
+  return { lead, member, approver, id, url, project: res.body.project };
 }
 
 module.exports = { useDb, makeUser, makeProject, rows, one, total, byId, patch };

@@ -36,6 +36,27 @@
       "when": 1797151873563,
       "tag": "0004_meeting_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797434296508,
+      "tag": "0005_partner_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797435065449,
+      "tag": "0006_no_signatures",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797436536074,
+      "tag": "0007_workplace",
+      "breakpoints": true
     }
   ]
 }

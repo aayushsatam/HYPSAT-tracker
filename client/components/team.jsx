@@ -12,13 +12,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { api } from '@/lib/api';
 import { CHOOSABLE_ROLES, ROLES, teamLine } from '@/lib/labels';
 
-const RESIGN = 'This changes a signed project, so everyone must sign again.';
+const CHANGE = 'This changes the running project. Its future meetings are planned again.';
 
-export function Team({ project, members, isLead, onChange }) {
+export function Team({ project, members, isLead, onChange, className }) {
   const base = `/projects/${project._id}`;
   const action = useAction();
   const [adding, setAdding] = useState(false);
@@ -39,8 +38,8 @@ export function Team({ project, members, isLead, onChange }) {
       await onChange();
     }, `${member.name} removed`);
 
-  async function add({ email, projectRole, mustSign }) {
-    const member = { email, projectRole, mustSign: mustSign === 'on' };
+  async function add({ email, projectRole }) {
+    const member = { email, projectRole };
     if (isDraft) await api(`${base}/members`, { method: 'POST', body: member });
     else {
       await api(`${base}/amend`, { method: 'POST', body: { upsertMembers: [member] } });
@@ -50,8 +49,8 @@ export function Team({ project, members, isLead, onChange }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className={className}>
+      <CardHeader className="shrink-0">
         <CardTitle>People on this project</CardTitle>
         {editable && (
           <CardAction>
@@ -65,16 +64,11 @@ export function Team({ project, members, isLead, onChange }) {
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="min-h-0 flex-1 space-y-3 overflow-y-auto">
         {editable && adding && (
           <div className="rounded-2xl border border-brand-4/30 bg-surface-2 p-4 animate-in duration-300 fade-in slide-in-from-top-2">
             <h3 className="mb-3 text-base font-semibold">Add someone</h3>
-            <Form
-              onSubmit={add}
-              submitLabel={isDraft ? 'Add person' : 'Add and ask everyone to sign again'}
-              success="Person added"
-              reset
-            >
+            <Form onSubmit={add} submitLabel="Add person" success="Person added" reset>
               <Field
                 label="Their email"
                 name="email"
@@ -91,9 +85,6 @@ export function Team({ project, members, isLead, onChange }) {
                   `${ROLES[value].label}: ${ROLES[value].help}`,
                 ])}
               />
-              <label className="flex items-center gap-2.5 text-sm">
-                <Checkbox name="mustSign" /> This person must sign the project
-              </label>
             </Form>
           </div>
         )}
@@ -124,7 +115,6 @@ export function Team({ project, members, isLead, onChange }) {
                       label={ROLES[m.projectRole].label}
                       tone={m.projectRole === 'lead' ? 'info' : 'neutral'}
                     />
-                    {m.mustSign && <Status label="Must sign" tone="warn" />}
                   </div>
                   {teamLine(m) && (
                     <p className="truncate text-xs font-semibold text-brand-5">
@@ -139,7 +129,7 @@ export function Team({ project, members, isLead, onChange }) {
                     <Confirm
                       trigger={button}
                       title={`Remove ${m.name}?`}
-                      description={RESIGN}
+                      description={CHANGE}
                       confirmLabel="Remove"
                       onConfirm={() => remove(m)}
                     />

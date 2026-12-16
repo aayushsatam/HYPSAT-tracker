@@ -10,6 +10,7 @@ const signingRouter = require('./routes/signing');
 const meetingsRouter = require('./routes/meetings');
 const recordsRouter = require('./routes/records');
 const feedRouter = require('./routes/feed');
+const workplaceRouter = require('./routes/workplace');
 const assignmentsRouter = require('./routes/assignments');
 const workMeetingsRouter = require('./routes/workMeetings');
 const employeesRouter = require('./routes/employees');
@@ -54,6 +55,7 @@ function createApp({ rateLimits = config.NODE_ENV !== 'test' } = {}) {
     meetingsRouter,
     recordsRouter,
     feedRouter,
+    workplaceRouter,
   );
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(errorHandler);

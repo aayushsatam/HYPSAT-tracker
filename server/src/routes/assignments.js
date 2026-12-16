@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const { z } = require('zod');
 const { scoreboard } = require('../services/points');
-const { and, asc, desc, eq, ne, or, sql } = require('drizzle-orm');
+const { and, asc, desc, eq, isNull, ne, or, sql } = require('drizzle-orm');
 const { db, t, first, withIds } = require('../db');
 const users = require('../services/users');
 const { requireAuth } = require('../middleware/auth');
@@ -100,7 +100,7 @@ router.get('/people', requireBossPermission, async (req, res) => {
       designation: t.users.designation,
     })
     .from(t.users)
-    .where(ne(t.users.id, req.user.id))
+    .where(and(ne(t.users.id, req.user.id), isNull(t.users.deletedAt)))
     .orderBy(asc(t.users.name));
   res.json({ people: everyone });
 });

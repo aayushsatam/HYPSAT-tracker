@@ -2,7 +2,6 @@
 // back so the project has a history, then returned to real time.
 const { asc, eq } = require('drizzle-orm');
 const { db, t, withId, withIds } = require('./db');
-const { findProject } = require('./services/projectStore');
 const work = require('./services/assignments');
 const meetings = require('./services/workMeetings');
 const projects = require('./services/projects');
@@ -138,35 +137,16 @@ async function seedDemo(passwordHash) {
     });
     return project;
   }
-  async function signAs(id, user) {
-    const project = await findProject(id);
-    await signing.sign(
-      project,
-      user,
-      { type: 'typed', signature: user.name, documentHash: project.documentHash },
-      '127.0.0.1',
-    );
-  }
-
-  // 1. A draft, ready to edit and send for sign-off.
+  // 1. A draft, ready to edit and start.
   await create('Battery swap station', 'Design a field battery swap station.');
 
-  // 2. Waiting on one signature: sign in as the employee to lock it.
-  const pending = await create(
-    'Flight log analyser',
-    'Parse flight logs and flag unusual motor temperatures.',
-  );
-  await signing.requestSignoff(pending.id);
-  await signAs(pending.id, lead); // the employee's signature is still needed
-
-  // 3. Active for 13 days: week 1 is finished, week 2 is tomorrow.
+  // 2. Active for 13 days: week 1 is finished, week 2 is tomorrow.
   clock.advanceDays(-13);
   const active = await create(
     'Survey drone payload',
     'Integrate a mapping camera on the survey drone and complete field tests.',
   );
-  await signing.requestSignoff(active.id);
-  for (const user of [lead, member]) await signAs(active.id, user);
+  await signing.start(active.id);
   const [week1, week2] = withIds(
     await db
       .select()

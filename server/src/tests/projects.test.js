@@ -43,7 +43,7 @@ describe('projects', () => {
   it('rejects edits outside draft and status injection', async () => {
     const { lead, member, url, id } = await setup();
     await lead.agent.patch(url).send({ status: 'active' }).expect(400);
-    for (const status of ['pending_signatures', 'active', 'completed']) {
+    for (const status of ['active', 'completed']) {
       await patch(t.projects, eq(t.projects.id, id), { status });
       await lead.agent.patch(url).send({ title: 'x' }).expect(409);
       await lead.agent.delete(url).expect(409);

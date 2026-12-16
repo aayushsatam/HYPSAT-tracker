@@ -9,7 +9,6 @@ const { cleanOutbox } = require('../services/relay');
 const tasks = [
   ['reconcile', lifecycle.reconcileActive],
   ['missed-meetings', meetings.sweepMissed],
-  ['signature-reminders', notifications.remindSigners],
   ['meeting-reminders', notifications.remindMeetings],
   ['zoom-meeting-reminders', workMeetings.remindDueMeetings],
   ['pre-meeting-reports', reports.generateDueReports],

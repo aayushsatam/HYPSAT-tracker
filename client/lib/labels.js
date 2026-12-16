@@ -2,7 +2,7 @@
 export const ROLES = {
   lead: { label: 'Admin', help: 'Manages the project and publishes reports' },
   member: { label: 'Partner', help: 'Sends weekly check-ins and does tasks' },
-  approver: { label: 'Approver', help: 'Signs off and reads reports' },
+  approver: { label: 'Approver', help: 'Reads reports' },
 };
 
 // Keys match server/src/services/teams.js.
@@ -35,7 +35,6 @@ export const CHOOSABLE_ROLES = ['member', 'lead'];
 
 export const PROJECT_STATUS = {
   draft: { label: 'Draft', tone: 'neutral' },
-  pending_signatures: { label: 'Waiting for signatures', tone: 'warn' },
   active: { label: 'Active', tone: 'good' },
   completed: { label: 'Completed', tone: 'neutral' },
 };

@@ -1,5 +1,5 @@
 // The wording of the signed work document, kept apart from PDF drawing so it can
-// be tested. It is available as soon as the employee signs.
+// be tested. It is available as soon as the partner signs.
 
 const clock = require('./clock');
 const { TEAMS: TEAM_KEYS } = require('./teams');
@@ -39,7 +39,7 @@ function signedBlocks(record, signed, title) {
   );
   if (signed.terms.details) blocks.push(['text', `Details: ${signed.terms.details}`]);
   if (signed.hours) blocks.push(['text', `Estimated effort: ${signed.hours} hours`]);
-  if (signed.note) blocks.push(['text', `Employee note: ${signed.note}`]);
+  if (signed.note) blocks.push(['text', `Partner note: ${signed.note}`]);
   blocks.push(
     [
       'text',
@@ -166,7 +166,7 @@ function employeeSheetDocument(people, teams, generatedAt) {
     [
       'banner',
       {
-        title: 'Employee sheet',
+        title: 'Partner sheet',
         name: `${people.length} ${people.length === 1 ? 'person' : 'people'}`,
         created: `Created ${moment(generatedAt, zone)}`,
       },
@@ -174,7 +174,7 @@ function employeeSheetDocument(people, teams, generatedAt) {
     [
       'stats',
       [
-        [people.length, 'Employees'],
+        [people.length, 'Partners'],
         [people.filter((e) => stateOf(e) === 'Active').length, 'Active'],
         [people.filter((e) => stateOf(e) !== 'Active').length, 'Not set up yet'],
         [new Set(people.map((e) => e.team).filter(Boolean)).size, 'Teams'],
@@ -231,7 +231,7 @@ function workDocument(record, generatedAt) {
     blocks.push(...signedBlocks(record, record.proposal, 'Earlier signed estimate'));
   }
   if (!signatures.length && !record.proposal) {
-    blocks.push(['heading', 'Signature'], ['text', 'The employee has not signed yet.']);
+    blocks.push(['heading', 'Signature'], ['text', 'The partner has not signed yet.']);
   }
   blocks.push(...updateBlocks(record));
 

@@ -8,7 +8,7 @@ const MISSED_AFTER_MS = 2 * DAY_MS;
 const MAX_MEETINGS = 520;
 
 /**
- * Every 7 days from the last signature, while the meeting's local date is on or
+ * Every 7 days from the start, while the meeting's local date is on or
  * before the deadline. Spacing is exactly 7 x 24h in UTC.
  */
 function weeklyDates(signedAt, deadline, timeZone) {

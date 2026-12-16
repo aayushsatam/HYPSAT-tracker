@@ -36,7 +36,6 @@ describe('weeklyDates', () => {
 async function activeProject() {
   clock.set(signed);
   const ctx = await makeProject(app, { deadline: '2026-02-02' });
-  await ctx.signAll();
   const meetings = withIds(
     await db.select().from(t.meetings).orderBy(asc(t.meetings.scheduledAt)),
   );
@@ -76,20 +75,19 @@ describe('meetings', () => {
   });
 
   it('an amendment keeps past meetings and rebuilds future ones', async () => {
-    const { lead, url, signAll } = await activeProject();
+    const { lead, url } = await activeProject();
     clock.advanceDays(8);
     await lead.agent
       .post(`${url}/amend`)
       .send({ changes: { deadline: '2026-02-10' } })
       .expect(200);
     expect(await total(t.meetings, eq(t.meetings.status, 'superseded'))).toBe(3);
-    await signAll();
     const live = await db
       .select()
       .from(t.meetings)
       .where(ne(t.meetings.status, 'superseded'))
       .orderBy(asc(t.meetings.scheduledAt));
-    // Re-signed Jan 13: Jan 20, 27, Feb 3, 10 follow the kept week 1.
+    // Amended Jan 13: Jan 20, 27, Feb 3, 10 follow the kept week 1.
     expect(live.map((m) => m.weekNumber)).toEqual([1, 2, 3, 4, 5]);
   });
 });

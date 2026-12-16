@@ -1,13 +1,12 @@
 'use client';
 
+import { Label } from '@/components/ui/label';
 import { InfoTip } from '@/components/info-tip';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  AudioLines,
   Bell,
   CalendarDays,
   CalendarPlus,
-  FileText,
   Pencil,
   Repeat,
   Trash2,
@@ -16,7 +15,6 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { useBuddy } from '@/components/buddy';
 import { MyMeetings } from '@/components/my-meetings';
 import { MeetingCalendar, kindOf } from '@/components/meeting-calendar';
 import { DEFAULT_REMINDERS, occurrences, reminderList } from '@/lib/meetings';
@@ -77,7 +75,6 @@ function MeetingForm({ meeting, onSaved }) {
       body: {
         title: form.title,
         ...(autoZoom ? { createZoom: true } : { link: form.link.trim() }),
-        notes: form.notes,
         startsAt: new Date(form.startsAt).toISOString(),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         repeat: form.repeat,
@@ -128,6 +125,47 @@ function MeetingForm({ meeting, onSaved }) {
         />
       </div>
       <div className="grid items-start gap-4 md:grid-cols-3">
+        <div className="space-y-1.5">
+          <Label>Who should attend?</Label>
+          <Select
+            value=""
+            onValueChange={(id) => setAttendees([...attendees, id])}
+            disabled={!notAdded.length}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue
+                placeholder={notAdded.length ? 'Add a person' : 'Everyone is added'}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {notAdded.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.name} ({p.email})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {added.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {added.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex items-center gap-1.5 rounded-full bg-primary py-1 pr-1.5 pl-3 text-sm font-medium text-primary-foreground"
+                >
+                  {p.name}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${p.name}`}
+                    onClick={() => setAttendees(attendees.filter((id) => id !== p.id))}
+                    className="grid size-5 place-items-center rounded-full bg-white/20 transition hover:bg-white/35"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {linkField}
         <Field
           label="Repeat"
@@ -139,13 +177,6 @@ function MeetingForm({ meeting, onSaved }) {
             ['weekly', 'Every week'],
           ]}
         />
-        <Field
-          label="Notes (optional)"
-          name="notes"
-          multiline
-          rows={1}
-          defaultValue={meeting?.notes}
-        />
       </div>
       {!meeting && data.zoomEnabled && (
         <label className="flex items-center gap-2 text-sm">
@@ -156,47 +187,6 @@ function MeetingForm({ meeting, onSaved }) {
           Create the Zoom meeting for me
         </label>
       )}
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Who should attend?</p>
-        {added.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
-            {added.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center gap-1.5 rounded-full bg-primary py-1 pr-1.5 pl-3 text-sm font-medium text-primary-foreground"
-              >
-                {p.name}
-                <button
-                  type="button"
-                  aria-label={`Remove ${p.name}`}
-                  onClick={() => setAttendees(attendees.filter((id) => id !== p.id))}
-                  className="grid size-5 place-items-center rounded-full bg-white/20 transition hover:bg-white/35"
-                >
-                  <X className="size-3" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Select
-          value=""
-          onValueChange={(id) => setAttendees([...attendees, id])}
-          disabled={!notAdded.length}
-        >
-          <SelectTrigger className="w-full md:max-w-sm">
-            <SelectValue
-              placeholder={notAdded.length ? 'Add a person' : 'Everyone is added'}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {notAdded.map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                {p.name} ({p.email})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
     </Form>
   );
 }
@@ -320,11 +310,6 @@ function MeetingDetails({ meeting, at, onChange, onDone }) {
         <Row icon={Bell}>
           Reminders {reminderList(meeting.reminderOffsets ?? DEFAULT_REMINDERS)} before
         </Row>
-        {meeting.notes && (
-          <Row icon={FileText}>
-            <span className="whitespace-pre-wrap">{meeting.notes}</span>
-          </Row>
-        )}
       </div>
 
       {!cancelled && meeting.link && (
@@ -365,43 +350,11 @@ function MeetingDetails({ meeting, at, onChange, onDone }) {
 function MeetingsAdmin() {
   const { user } = useAuth();
   const { meetings } = useWorkspace();
-  const buddy = useBuddy();
   const calendar = useRef(null);
   // null, { kind: 'new' }, { kind: 'view', id, at } or { kind: 'edit', id }
   const [panel, setPanel] = useState(null);
-  const [fresh, setFresh] = useState(null); // a meeting Buddy just scheduled
   const canSchedule = user.globalRole === 'admin' || user.canAssignWork;
   const shown = panel?.id && meetings.find((m) => m._id === panel.id);
-
-  useEffect(() => {
-    const look = () => {
-      let id = null;
-      try {
-        id = sessionStorage.getItem('buddy-new');
-      } catch {
-        return;
-      }
-      if (id) setFresh(id);
-    };
-    look();
-    window.addEventListener('buddy-scheduled', look);
-    return () => window.removeEventListener('buddy-scheduled', look);
-  }, []);
-  // Show the month of the new meeting, let it glow, then let it settle.
-  useEffect(() => {
-    const meeting = fresh && meetings.find((m) => m._id === fresh);
-    if (!meeting) return undefined;
-    calendar.current?.getApi().gotoDate(new Date(meeting.nextAt ?? meeting.startsAt));
-    const timer = setTimeout(() => {
-      setFresh(null);
-      try {
-        sessionStorage.removeItem('buddy-new');
-      } catch {
-        // Nothing to clear.
-      }
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [fresh, meetings]);
 
   /** Drag-and-drop: the whole series shifts by however far this one moved. */
   async function move(id, from, to) {
@@ -412,7 +365,6 @@ function MeetingsAdmin() {
       body: {
         title: m.title,
         ...(m.link ? { link: m.link } : { noLink: true }),
-        notes: m.notes ?? '',
         startsAt: startsAt.toISOString(),
         timezone: m.timezone,
         repeat: m.repeat,
@@ -446,15 +398,6 @@ function MeetingsAdmin() {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               size="lg"
-              variant="ghost"
-              className="buddy-btn h-12 gap-2 rounded-xl px-6 text-base font-semibold"
-              onClick={() => buddy?.open()}
-            >
-              <AudioLines className="size-5 text-primary" />
-              Schedule with Buddy
-            </Button>
-            <Button
-              size="lg"
               className="h-12 px-6 text-base"
               onClick={() => setPanel({ kind: 'new' })}
             >
@@ -469,7 +412,6 @@ function MeetingsAdmin() {
         <MeetingCalendar
           meetings={meetings}
           apiRef={calendar}
-          freshId={fresh}
           onOpen={(id, at) => setPanel({ kind: 'view', id, at })}
           onDay={(date) => {
             // An empty day has nothing to show, so it does nothing.

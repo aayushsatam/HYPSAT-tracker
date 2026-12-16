@@ -39,7 +39,6 @@ export function MeetingCard({ meeting, children }) {
         {' · '}
         {meeting.organiserName} with {meeting.attendees.map((a) => a.name).join(', ')}
       </p>
-      {meeting.notes && <p className="text-sm whitespace-pre-wrap">{meeting.notes}</p>}
       <div className="flex flex-wrap items-center gap-2">
         {meeting.nextAt && meeting.link && (
           <Button asChild size="sm">

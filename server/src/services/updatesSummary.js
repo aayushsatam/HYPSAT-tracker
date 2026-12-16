@@ -103,7 +103,6 @@ const sentence = (text) => (/[.!?\u2026]$/.test(text) ? text : `${text}.`);
 function story({ project, members, messages, checkins, tasks, name }, events, date) {
   const status = {
     draft: 'still being written',
-    pending_signatures: 'waiting for signatures',
     active: 'under way',
     completed: 'finished',
   }[project.status];

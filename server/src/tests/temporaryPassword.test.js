@@ -76,7 +76,6 @@ describe('temporary password from the boss', () => {
       .send({ password: 'boss-tries-again' })
       .expect(409);
     await boss.post(`/api/employees/${id}/invite`).expect(409);
-    await boss.delete(`/api/employees/${id}`).expect(409);
     expect((await signIn(OWN)).res.status).toBe(200);
   });
 

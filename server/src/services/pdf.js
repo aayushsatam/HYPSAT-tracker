@@ -30,12 +30,12 @@ const bullets = (doc, items) =>
   body(doc, items.length ? items.map((i) => `• ${i}`).join('\n') : 'None');
 const stamp = (date) => new Date(date).toISOString();
 
-function signedProject(res, { version, signatures, names }) {
+function projectCopy(res, { version, names }) {
   const { snapshot, documentHash, lockedAt, revision } = version;
-  render(res, `signed-project-v${revision}.pdf`, (doc) => {
+  render(res, `project-v${revision}.pdf`, (doc) => {
     doc.font('Helvetica-Bold').fontSize(18).text(snapshot.title).font('Helvetica');
     body(doc, `Deadline: ${snapshot.deadline} (${snapshot.timezone})`);
-    body(doc, `Revision ${revision}, locked ${stamp(lockedAt)}`);
+    body(doc, `Version ${revision}, started ${stamp(lockedAt)}`);
     body(doc, `SHA-256: ${documentHash}`);
     heading(doc, 'Description');
     body(doc, snapshot.description);
@@ -43,24 +43,9 @@ function signedProject(res, { version, signatures, names }) {
     bullets(
       doc,
       snapshot.members.map(
-        (m) =>
-          `${names.get(m.userId) ?? m.userId} — ${m.projectRole}${m.mustSign ? ' (signer)' : ''}`,
+        (m) => `${names.get(m.userId) ?? m.userId} — ${m.projectRole}`,
       ),
     );
-    heading(doc, 'Signatures');
-    for (const s of signatures) {
-      doc.moveDown(0.5);
-      body(doc, `${names.get(String(s.userId)) ?? s.userId} — ${stamp(s.signedAt)}`);
-      if (s.type === 'typed') {
-        doc.font('Helvetica-Oblique').fontSize(14).text(s.signature).font('Helvetica');
-        continue;
-      }
-      try {
-        doc.image(Buffer.from(s.signature.split(',')[1], 'base64'), { fit: [200, 60] });
-      } catch {
-        body(doc, '(signature image could not be read)');
-      }
-    }
   });
 }
 
@@ -475,7 +460,7 @@ function taskSheet(res, records) {
 
 function employeeSheet(res, people, teams) {
   const date = clock.now().toISOString().slice(0, 10);
-  render(res, `employee-sheet-${date}.pdf`, (doc) =>
+  render(res, `partner-sheet-${date}.pdf`, (doc) =>
     drawBlocks(doc, employeeSheetDocument(people, teams, clock.now())),
   );
 }
@@ -499,7 +484,7 @@ function writeBlocks(file, blocks) {
 }
 
 module.exports = {
-  signedProject,
+  projectCopy,
   meetingRecord,
   workRecord,
   taskSheet,

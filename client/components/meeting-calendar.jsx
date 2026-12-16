@@ -58,7 +58,7 @@ export function kindOf(meeting) {
 /**
  * The meetings as a month, week and day calendar. Click a meeting to open it, drag one you organise to move it.
  */
-export function MeetingCalendar({ meetings, apiRef, freshId, onOpen, onDay, onMove }) {
+export function MeetingCalendar({ meetings, apiRef, onOpen, onDay, onMove }) {
   const source = useCallback(
     ({ start, end }, success) => {
       // Cancelled meetings are left off; they are listed when a day is opened.
@@ -71,9 +71,7 @@ export function MeetingCalendar({ meetings, apiRef, freshId, onOpen, onDay, onMo
             start: new Date(t),
             end: new Date(t + HOUR),
             editable: m.mine,
-            classNames: [kindOf(m).cls, m._id === freshId && 'buddy-fresh'].filter(
-              Boolean,
-            ),
+            classNames: [kindOf(m).cls],
             extendedProps: { meetingId: m._id, at: t, label: kindOf(m).label },
           })),
         );
@@ -90,7 +88,7 @@ export function MeetingCalendar({ meetings, apiRef, freshId, onOpen, onDay, onMo
       }
       success([...byDay.values()].flat());
     },
-    [meetings, freshId, apiRef],
+    [meetings, apiRef],
   );
 
   return (

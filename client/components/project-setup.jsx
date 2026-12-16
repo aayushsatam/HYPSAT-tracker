@@ -21,7 +21,6 @@ import Link, { usePortalRouter } from '@/components/link';
 import { Avatar } from '@/components/avatar';
 import { Confirm, ErrorNote, Field, Form, Status, useLoad } from '@/components/shared';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -38,7 +37,7 @@ import { cn } from '@/lib/utils';
 const STEPS = [
   { key: 'details', title: 'Project details', icon: FileText },
   { key: 'team', title: 'Team', icon: Users },
-  { key: 'send', title: 'Review and send', icon: Rocket },
+  { key: 'send', title: 'Review and start', icon: Rocket },
 ];
 
 const today = () => {
@@ -73,7 +72,7 @@ function DetailsStep({ project = {}, onSubmit, submitLabel }) {
     <Panel
       icon={FileText}
       title="Project details"
-      hint="This is the text everyone will read and sign, so be clear."
+      hint="This is the text everyone on the project will read, so be clear."
     >
       <Form
         onSubmit={onSubmit}
@@ -121,7 +120,6 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
   const { data, error } = useLoad(() => api('/assignments/people'), []);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('member');
-  const [mustSign, setMustSign] = useState(true);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
@@ -146,7 +144,7 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
     run(async () => {
       await api(`${base}/members`, {
         method: 'POST',
-        body: { email, projectRole: role, mustSign },
+        body: { email, projectRole: role },
       });
       setEmail('');
     }, 'Person added to the project');
@@ -156,13 +154,11 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
       `${m.name} removed from the project`,
     );
 
-  const signers = members.filter((m) => m.mustSign).length;
-
   return (
     <Panel
       icon={Users}
       title="Who is on this project?"
-      hint="Pick people who already have an account. Everyone marked “must sign” has to sign before work starts."
+      hint="Pick people who already have an account. Everyone you add sees the project in their Work section."
     >
       <div className="mb-3 grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         {/* Add a person */}
@@ -209,13 +205,6 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
                   ))}
                 </SelectContent>
               </Select>
-              <label className="flex items-center gap-2.5 text-[15px]">
-                <Checkbox
-                  checked={mustSign}
-                  onCheckedChange={(v) => setMustSign(v === true)}
-                />
-                Must sign the project
-              </label>
               <Button
                 onClick={add}
                 disabled={!email || busy}
@@ -244,7 +233,6 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
                       label={ROLES[m.projectRole].label}
                       tone={m.projectRole === 'lead' ? 'info' : 'neutral'}
                     />
-                    {m.mustSign && <Status label="Must sign" tone="warn" />}
                   </div>
                   <p className="truncate text-sm text-brand-6">
                     {teamLine(m) && (
@@ -266,11 +254,6 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
               </li>
             ))}
           </ul>
-          {signers === 0 && (
-            <p className="mt-3 text-sm text-brand-6">
-              At least one person must sign. Tick “Must sign” for someone.
-            </p>
-          )}
         </div>
       </div>
       <Actions>
@@ -289,12 +272,11 @@ function TeamStep({ project, members, onChange, onBack, onNext }) {
 function SendStep({ project, members, checks, onBack, onSend, busy, goTo }) {
   // The "recommended" check never blocks sending.
   const ready = checks.filter((c) => !c.soft).every((c) => c.ok);
-  const signers = members.filter((m) => m.mustSign);
   return (
     <Panel
       icon={Rocket}
-      title="Review and send"
-      hint="Check everything once. After you send it, any change means everyone signs again."
+      title="Review and start"
+      hint="Check everything once. After you start it, the team sees it in their Work section and weekly meetings begin."
     >
       <div className="mb-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
         <div className="grid flex-1 gap-3 md:grid-cols-2">
@@ -343,30 +325,25 @@ function SendStep({ project, members, checks, onBack, onSend, busy, goTo }) {
                       <span className="ml-2 text-sm text-brand-5">{teamLine(m)}</span>
                     )}
                   </span>
-                  {m.mustSign && <Status label="Signs" tone="warn" />}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-brand-6">
-              {signers.length} {signers.length === 1 ? 'person has' : 'people have'} to
-              sign.
-            </p>
           </div>
         </div>
 
         {/* What happens next */}
         <ol className="grid gap-3 sm:grid-cols-3">
           {[
-            ['1', 'Everyone signs', 'Each person marked “must sign” reads and signs.'],
+            ['1', 'The team is told', 'Everyone on the team sees the project in Work.'],
             [
               '2',
-              'The project locks',
-              'After the last signature the text can no longer change quietly.',
+              'Weekly work begins',
+              'Meetings start 7 days later and run until the deadline.',
             ],
             [
               '3',
-              'Weekly work begins',
-              'Meetings start 7 days later and run until the deadline.',
+              'Changes stay visible',
+              'Any later change is recorded in the project updates.',
             ],
           ].map(([n, title, text]) => (
             <li key={n} className="rounded-2xl border border-line bg-surface-2 p-4">
@@ -409,12 +386,12 @@ function SendStep({ project, members, checks, onBack, onSend, busy, goTo }) {
         <Confirm
           trigger={
             <Button disabled={!ready || busy}>
-              <Send /> Send for signing
+              <Send /> Start project
             </Button>
           }
-          title="Send this project for signing?"
-          description="Editing the draft stops here. Any later change means everyone signs again."
-          confirmLabel="Send for signing"
+          title="Start this project?"
+          description="The team is told and weekly meetings begin. After this you change the project from its About tab."
+          confirmLabel="Start project"
           onConfirm={onSend}
         />
       </Actions>
@@ -536,7 +513,6 @@ export function ProjectSetup({ project, members, onChange, onSend, busy }) {
   const [passed, setPassed] = useState(1);
 
   const hasDeadline = project.deadline > today();
-  const signers = members.filter((m) => m.mustSign).length;
   const others = members.filter((m) => m.projectRole !== 'lead').length;
   const checks = [
     {
@@ -544,7 +520,6 @@ export function ProjectSetup({ project, members, onChange, onSend, busy }) {
       ok: Boolean(project.title.trim() && project.description.trim()),
     },
     { label: 'The deadline is in the future', ok: hasDeadline },
-    { label: 'At least one person must sign', ok: signers > 0 },
     {
       label: 'Someone besides you is on the team (recommended)',
       ok: others > 0,
@@ -555,11 +530,7 @@ export function ProjectSetup({ project, members, onChange, onSend, busy }) {
   const gate = [...required, ...checks.filter((c) => c.soft)];
   // A tick means you finished that step, not just that its data happens to be valid.
   // The last step is finished only by sending, which leaves this screen.
-  const done = [
-    passed >= 1 && required[0].ok && required[1].ok,
-    passed >= 2 && required[2].ok,
-    false,
-  ];
+  const done = [passed >= 1 && required[0].ok && required[1].ok, passed >= 2, false];
   async function saveDetails(form) {
     const changes = Object.fromEntries(
       Object.entries(form).filter(([key, value]) => value !== project[key]),

@@ -21,7 +21,7 @@ export default function ProjectTodos() {
             <h1 className="font-heading flex items-center gap-2 text-4xl leading-none font-extrabold tracking-tight">
               Project to-dos
               <InfoTip>
-                Signatures, check-ins, reports and minutes waiting for you.
+                Check-ins, reports and minutes waiting for you.
               </InfoTip>
             </h1>
             <span className="mt-2 block h-1 w-10 rounded-full bg-primary" />

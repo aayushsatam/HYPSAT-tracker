@@ -3,7 +3,7 @@ const { db, t, first } = require('../db');
 const meetings = require('./meetings');
 
 /**
- * Follow-up work after the last signature. Safe to run repeatedly: the cron job
+ * Follow-up work once a project starts. Safe to run repeatedly: the cron job
  * calls it again to repair a crash between locking and this step.
  */
 async function onActivated(projectId) {
@@ -36,7 +36,7 @@ async function onActivated(projectId) {
   await meetings.generateMeetings(project);
 }
 
-/** Pauses the old schedule; signing again builds a new one. */
+/** Pauses the old schedule; the project's next version builds a new one. */
 async function onAmended(project) {
   await meetings.supersedeFuture(project.id, project.revision);
 }

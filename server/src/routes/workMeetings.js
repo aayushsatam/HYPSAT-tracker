@@ -1,13 +1,11 @@
 const { Router } = require('express');
-const { z } = require('zod');
-const { asc, desc, eq, ne, or, sql } = require('drizzle-orm');
+const { desc, eq, or, sql } = require('drizzle-orm');
 const { db, t, first, withIds } = require('../db');
 const users = require('../services/users');
 const { requireAuth } = require('../middleware/auth');
 const { HttpError, parse, objectId } = require('../services/http');
 const service = require('../services/workMeetings');
 const zoom = require('../services/zoom');
-const buddy = require('../services/buddy');
 const clock = require('../services/clock');
 
 const router = Router();
@@ -80,33 +78,6 @@ router.get('/', async (req, res) => {
 
 const send = async (res, meeting, user, status = 200) =>
   res.status(status).json({ meeting: (await present([meeting], user))[0] });
-
-const buddySchema = z.strictObject({
-  text: z.string().max(500),
-  // The browser's current wall-clock time, "YYYY-MM-DDTHH:mm".
-  now: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
-  draft: z.record(z.string(), z.unknown()).nullish(),
-});
-
-/** Buddy: one turn of the "schedule with Buddy" conversation. */
-router.post('/buddy', requireBoss, async (req, res) => {
-  const input = parse(buddySchema, req.body);
-  const people = await db
-    .select({ id: t.users.id, name: t.users.name, email: t.users.email })
-    .from(t.users)
-    .where(ne(t.users.id, req.user.id))
-    .orderBy(asc(t.users.name));
-  const draft = { ...buddy.emptyDraft(), ...(input.draft ?? {}) };
-  // Only ids of people who exist may stay in the draft.
-  draft.attendeeIds = (Array.isArray(draft.attendeeIds) ? draft.attendeeIds : []).filter(
-    (id) => people.some((p) => p.id === id),
-  );
-  const zoomEnabled = zoom.isConfigured();
-  res.json({
-    ...buddy.step({ text: input.text, draft, people, now: input.now, zoomEnabled }),
-    zoomEnabled,
-  });
-});
 
 router.post('/', requireBoss, async (req, res) => {
   const input = parse(service.meetingSchema, req.body);

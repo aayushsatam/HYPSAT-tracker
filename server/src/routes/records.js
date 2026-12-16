@@ -174,21 +174,9 @@ router.post(
 router.get('/pdf', canView, async (req, res) => {
   const project = await findProject(req.params.projectId);
   const version = project.signedVersions.at(-1);
-  if (!version) throw new HttpError(404, 'No signed version yet');
-  const signatures = (
-    await db
-      .select()
-      .from(t.signatures)
-      .where(
-        and(
-          eq(t.signatures.projectId, project.id),
-          eq(t.signatures.revision, version.revision),
-        ),
-      )
-      .orderBy(asc(t.signatures.signedAt))
-  ).map(withId);
+  if (!version) throw new HttpError(404, 'The project has not started yet');
   const names = await users.namesOf(version.snapshot.members.map((m) => m.userId));
-  pdf.signedProject(res, { version, signatures, names });
+  pdf.projectCopy(res, { version, names });
 });
 
 router.get('/meetings/:meetingId/pdf', canView, loadMeeting, async (req, res) => {
