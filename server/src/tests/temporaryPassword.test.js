@@ -63,7 +63,7 @@ describe('temporary password from the boss', () => {
     expect((await signIn(OWN)).res.status).toBe(200);
   });
 
-  it('can never replace a password the employee chose', async () => {
+  it('lets the admin reset a password the partner chose', async () => {
     const boss = await bossAgent();
     const { id } = (await add(boss)).body.employee;
     const { agent } = await signIn(TEMP);
@@ -71,12 +71,20 @@ describe('temporary password from the boss', () => {
       .post('/api/auth/password')
       .send({ current: TEMP, password: OWN })
       .expect(200);
-    await boss
+    const reset = await boss
       .post(`/api/employees/${id}/temporary-password`)
-      .send({ password: 'boss-tries-again' })
-      .expect(409);
-    await boss.post(`/api/employees/${id}/invite`).expect(409);
-    expect((await signIn(OWN)).res.status).toBe(200);
+      .send({ password: 'boss-resets-it' })
+      .expect(200);
+    expect(reset.body.employee).toMatchObject({ waiting: true, temporary: true });
+    // Signed out, the old password is dead, and the new one is temporary.
+    await agent.get('/api/auth/me').expect(401);
+    expect((await signIn(OWN)).res.status).toBe(401);
+    const again = await signIn('boss-resets-it');
+    expect(again.res.status).toBe(200);
+    expect(again.res.body.user.mustChangePassword).toBe(true);
+    // A reset link works the same way.
+    await boss.post(`/api/employees/${id}/invite`).expect(200);
+    expect((await signIn('boss-resets-it')).res.status).toBe(401);
   });
 
   it('signs out anyone using an earlier password', async () => {

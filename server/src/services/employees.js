@@ -106,10 +106,6 @@ async function sendInvite(user, token) {
 
 /** True until the person has a password only they know. */
 const isWaiting = (u) => Boolean(u.invite?.tokenHash || u.mustChangePassword);
-const STILL_WAITING = or(
-  sql`${t.users.invite}->>'tokenHash' is not null`,
-  eq(t.users.mustChangePassword, true),
-);
 // Nobody knows this value: signing in with it is impossible.
 const unusableHash = () => bcrypt.hash(randomBytes(32).toString('base64'), 12);
 
@@ -194,7 +190,10 @@ async function sendWelcome(user) {
   return { ...result, temporary: true, email: user.email, address };
 }
 
-/** Only until they have their own password: never a reset of that one. */
+/**
+ * Resets anyone's password to one the admin chooses. It is temporary: the
+ * partner must replace it at their next sign-in, and is signed out until then.
+ */
 async function setTemporaryPassword(boss, id, password) {
   await find(boss, id);
   const user = first(
@@ -207,10 +206,10 @@ async function setTemporaryPassword(boss, id, password) {
         sessionVersion: sql`${t.users.sessionVersion} + 1`,
         updatedAt: new Date(),
       })
-      .where(and(eq(t.users.id, id), STILL_WAITING))
+      .where(eq(t.users.id, id))
       .returning(),
   );
-  if (!user) throw new HttpError(409, 'This person already set their own password');
+  if (!user) throw new HttpError(404, 'Employee not found');
   return present(user);
 }
 
@@ -231,7 +230,7 @@ async function edit(boss, id, input) {
   return present(saved);
 }
 
-/** Only for people who have not set a password yet: never a password reset. */
+/** A fresh set-password link. It also cancels whatever password they had. */
 async function reinvite(boss, id) {
   await find(boss, id);
   const { token, invite } = newInvite();
@@ -246,10 +245,10 @@ async function reinvite(boss, id) {
         sessionVersion: sql`${t.users.sessionVersion} + 1`,
         updatedAt: new Date(),
       })
-      .where(and(eq(t.users.id, id), STILL_WAITING))
+      .where(eq(t.users.id, id))
       .returning(),
   );
-  if (!user) throw new HttpError(409, 'This person already set their password');
+  if (!user) throw new HttpError(404, 'Employee not found');
   return sendInvite(user, token);
 }
 

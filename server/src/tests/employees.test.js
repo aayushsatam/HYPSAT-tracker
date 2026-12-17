@@ -93,8 +93,9 @@ describe('employees', () => {
     const results = await Promise.all([accept(token), accept(token)]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 400]);
     await login('my-own-password').expect(200);
-    // No second link: the boss cannot take over an active account.
-    await boss.agent.post(`${API}/${id}/invite`).expect(409);
+    // The boss can still send a fresh link, which ends the old password.
+    await boss.agent.post(`${API}/${id}/invite`).expect(200);
+    await login('my-own-password').expect(401);
   });
 
   it('deletes someone who signed in: closes the account, keeps the row', async () => {

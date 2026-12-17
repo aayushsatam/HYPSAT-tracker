@@ -298,28 +298,27 @@ function EmployeeRow({ employee, onChange, onInvitation }) {
             confirmLabel="Send"
             onConfirm={test}
           />
-          {employee.waiting && (
-            <>
-              <Button size="sm" variant="outline" onClick={() => setSetting(!setting)}>
-                <KeyRound /> {setting ? 'Close password' : 'Temporary password'}
+          <Button size="sm" variant="outline" onClick={() => setSetting(!setting)}>
+            <KeyRound /> {setting ? 'Close reset' : 'Reset password'}
+          </Button>
+          <Confirm
+            trigger={
+              <Button size="sm" variant="outline" disabled={action.busy}>
+                <Mail /> {employee.waiting ? 'New invitation' : 'Send reset link'}
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={action.busy}
-                onClick={() =>
-                  action.run(async () => {
-                    const data = await api(`${base}/invite`, { method: 'POST' });
-                    setOpen(false);
-                    onInvitation(data.invitation);
-                    toast.success('Invitation created');
-                  })
-                }
-              >
-                <Mail /> New invitation
-              </Button>
-            </>
-          )}
+            }
+            title={`Send ${employee.name} a new set-password link?`}
+            description="Their current password stops working and they are signed out. They choose a new one from the link."
+            confirmLabel="Send link"
+            onConfirm={() =>
+              action.run(async () => {
+                const data = await api(`${base}/invite`, { method: 'POST' });
+                setOpen(false);
+                onInvitation(data.invitation);
+                toast.success('Link created');
+              })
+            }
+          />
           <Confirm
             trigger={
               <Button size="sm" variant="outline" disabled={action.busy}>
@@ -338,7 +337,7 @@ function EmployeeRow({ employee, onChange, onInvitation }) {
           />
         </div>
 
-        {setting && employee.waiting && (
+        {setting && (
           <Form
             onSubmit={async (form) => {
               await api(`${base}/temporary-password`, {
@@ -348,9 +347,13 @@ function EmployeeRow({ employee, onChange, onInvitation }) {
               setSetting(false);
               await onChange();
             }}
-            submitLabel="Set password"
-            success="Temporary password set. Give it to the partner."
+            submitLabel="Reset password"
+            success="Password reset. Give the new one to the partner; they choose their own at sign-in."
           >
+            <p className="rounded-xl bg-brand-3/10 p-3 text-sm text-brand-6 ring-1 ring-brand-4/25">
+              Their current password stops working and they are signed out. This one is
+              temporary: they must choose their own at the next sign-in.
+            </p>
             <TemporaryPasswordField required />
           </Form>
         )}
